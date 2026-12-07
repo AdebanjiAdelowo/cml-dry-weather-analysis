@@ -1,0 +1,11 @@
+comparison,pearson_r,ci95,spearman_rho,n_samples,n_days,note
+All dry samples (5 min),0.872,"[0.851, 0.89]",0.911,39105,188,
+"Dry, strict mask (+6 h buffer)",0.875,"[0.853, 0.895]",0.917,31077,155,
+"Dry, 73.5 GHz modal level excluded",0.894,"[0.876, 0.909]",0.918,28638,186,
+"Dry, March to May only",0.83,"[0.791, 0.863]",0.833,16736,80,
+Daily dry means (slow component),0.931,"[0.914, 0.945]",0.966,169,169,169 days with >= 6 h dry
+Intra-day departures (fast component),0.698,"[0.661, 0.731]",0.675,38267,169,
+5-min increments (dry to dry),0.538,"[0.461, 0.612]",0.342,39034,188,
+Residual after removing gas attenuation,0.362,"[0.273, 0.441]",0.332,39099,188,
+"Residual, daily means",0.323,"[0.177, 0.46]",0.33,169,169,
+Wet periods (reference),0.984,"[0.979, 0.988]",0.938,20138,115,

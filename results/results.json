@@ -1,0 +1,305 @@
+{
+  "n_total": 59328,
+  "n_missing_cml": 85,
+  "dry_fraction": 0.66,
+  "n_dry": 39105,
+  "n_dry_strict": 31077,
+  "baseline_dB": {
+    "s73": 51.1,
+    "s83": 48.8
+  },
+  "dry_runs": {
+    "count": 71,
+    "median_h": 18.6,
+    "max_h": 281.7
+  },
+  "dry_descriptive": {
+    "s73": {
+      "std_dB": 0.481,
+      "iqr_dB": 0.7,
+      "p99_minus_p1_dB": 2.2,
+      "gas_std_dB": 0.55
+    },
+    "s83": {
+      "std_dB": 0.943,
+      "iqr_dB": 1.4,
+      "p99_minus_p1_dB": 3.9,
+      "gas_std_dB": 0.73
+    }
+  },
+  "correlations": [
+    {
+      "comparison": "All dry samples (5 min)",
+      "pearson_r": 0.872,
+      "ci95": [
+        0.851,
+        0.89
+      ],
+      "spearman_rho": 0.911,
+      "n_samples": 39105,
+      "n_days": 188,
+      "note": ""
+    },
+    {
+      "comparison": "Dry, strict mask (+6 h buffer)",
+      "pearson_r": 0.875,
+      "ci95": [
+        0.853,
+        0.895
+      ],
+      "spearman_rho": 0.917,
+      "n_samples": 31077,
+      "n_days": 155,
+      "note": ""
+    },
+    {
+      "comparison": "Dry, 73.5 GHz modal level excluded",
+      "pearson_r": 0.894,
+      "ci95": [
+        0.876,
+        0.909
+      ],
+      "spearman_rho": 0.918,
+      "n_samples": 28638,
+      "n_days": 186,
+      "note": ""
+    },
+    {
+      "comparison": "Dry, March to May only",
+      "pearson_r": 0.83,
+      "ci95": [
+        0.791,
+        0.863
+      ],
+      "spearman_rho": 0.833,
+      "n_samples": 16736,
+      "n_days": 80,
+      "note": ""
+    },
+    {
+      "comparison": "Daily dry means (slow component)",
+      "pearson_r": 0.931,
+      "ci95": [
+        0.914,
+        0.945
+      ],
+      "spearman_rho": 0.966,
+      "n_samples": 169,
+      "n_days": 169,
+      "note": "169 days with >= 6 h dry"
+    },
+    {
+      "comparison": "Intra-day departures (fast component)",
+      "pearson_r": 0.698,
+      "ci95": [
+        0.661,
+        0.731
+      ],
+      "spearman_rho": 0.675,
+      "n_samples": 38267,
+      "n_days": 169,
+      "note": ""
+    },
+    {
+      "comparison": "5-min increments (dry to dry)",
+      "pearson_r": 0.538,
+      "ci95": [
+        0.461,
+        0.612
+      ],
+      "spearman_rho": 0.342,
+      "n_samples": 39034,
+      "n_days": 188,
+      "note": ""
+    },
+    {
+      "comparison": "Residual after removing gas attenuation",
+      "pearson_r": 0.362,
+      "ci95": [
+        0.273,
+        0.441
+      ],
+      "spearman_rho": 0.332,
+      "n_samples": 39099,
+      "n_days": 188,
+      "note": ""
+    },
+    {
+      "comparison": "Residual, daily means",
+      "pearson_r": 0.323,
+      "ci95": [
+        0.177,
+        0.46
+      ],
+      "spearman_rho": 0.33,
+      "n_samples": 169,
+      "n_days": 169,
+      "note": ""
+    },
+    {
+      "comparison": "Wet periods (reference)",
+      "pearson_r": 0.984,
+      "ci95": [
+        0.979,
+        0.988
+      ],
+      "spearman_rho": 0.938,
+      "n_samples": 20138,
+      "n_days": 115,
+      "note": ""
+    }
+  ],
+  "monthly": [
+    {
+      "month": "2019-03",
+      "n": 3515,
+      "pearson_r": 0.747,
+      "std73": 0.31,
+      "std83": 0.41
+    },
+    {
+      "month": "2019-04",
+      "n": 7474,
+      "pearson_r": 0.827,
+      "std73": 0.41,
+      "std83": 0.49
+    },
+    {
+      "month": "2019-05",
+      "n": 5747,
+      "pearson_r": 0.798,
+      "std73": 0.37,
+      "std83": 0.51
+    },
+    {
+      "month": "2019-06",
+      "n": 5842,
+      "pearson_r": 0.816,
+      "std73": 0.33,
+      "std83": 0.74
+    },
+    {
+      "month": "2019-07",
+      "n": 6712,
+      "pearson_r": 0.741,
+      "std73": 0.31,
+      "std83": 0.83
+    },
+    {
+      "month": "2019-08",
+      "n": 4783,
+      "pearson_r": 0.811,
+      "std73": 0.28,
+      "std83": 0.66
+    },
+    {
+      "month": "2019-09",
+      "n": 4914,
+      "pearson_r": 0.753,
+      "std73": 0.23,
+      "std83": 0.67
+    }
+  ],
+  "xcorr_peak_lag_min": 0,
+  "xcorr_peak_r": 0.698,
+  "physics": {
+    "s73": {
+      "slope_obs_vs_gas": 0.68,
+      "slope_se": 0.003,
+      "r2_5min": 0.607,
+      "slope_daily": 0.66,
+      "r2_daily": 0.728,
+      "var_explained_by_gas_frac": 0.474,
+      "resid_std_dB": 0.349,
+      "r_resid_vs_temperature": -0.234,
+      "r_resid_vs_rh": -0.14
+    },
+    "s83": {
+      "slope_obs_vs_gas": 1.16,
+      "slope_se": 0.003,
+      "r2_5min": 0.811,
+      "slope_daily": 1.14,
+      "r2_daily": 0.876,
+      "var_explained_by_gas_frac": 0.795,
+      "resid_std_dB": 0.427,
+      "r_resid_vs_temperature": -0.029,
+      "r_resid_vs_rh": 0.353
+    }
+  },
+  "slope_83_vs_73": {
+    "theory_gas": 1.32,
+    "observed_major_axis_5min": 2.13,
+    "ci95": [
+      2.0,
+      2.28
+    ],
+    "observed_major_axis_daily": 2.19
+  },
+  "sticky_73": {
+    "modal_level_dB": 51.2,
+    "frac_dry_at_mode": 0.268,
+    "frac_by_month": {
+      "2019-03": 0.06,
+      "2019-04": 0.03,
+      "2019-05": 0.15,
+      "2019-06": 0.36,
+      "2019-07": 0.42,
+      "2019-08": 0.34,
+      "2019-09": 0.54,
+      "2019-10": 0.23
+    },
+    "r_excluding_mode": {
+      "comparison": "Dry, 73.5 GHz modal level excluded",
+      "pearson_r": 0.894,
+      "ci95": [
+        0.876,
+        0.909
+      ],
+      "spearman_rho": 0.918,
+      "n_samples": 28638,
+      "n_days": 186,
+      "note": ""
+    },
+    "major_axis_slope_excl": 2.04,
+    "slope73_vs_gas_excl": 0.75,
+    "r2_73_vs_gas_excl": 0.664,
+    "slope83_vs_gas_excl": 1.2,
+    "r2_83_vs_gas_excl": 0.828
+  },
+  "early_period_mar_may": {
+    "r": {
+      "comparison": "Dry, March to May only",
+      "pearson_r": 0.83,
+      "ci95": [
+        0.791,
+        0.863
+      ],
+      "spearman_rho": 0.833,
+      "n_samples": 16736,
+      "n_days": 80,
+      "note": ""
+    },
+    "major_axis_slope": 1.4,
+    "theory_slope": 1.31,
+    "slope73_vs_gas": 1.09,
+    "r2_73": 0.576,
+    "slope83_vs_gas": 1.15,
+    "r2_83": 0.639
+  },
+  "diurnal_amplitude_dB": {
+    "d_s73": 0.46,
+    "d_s83": 0.92,
+    "g_s73": 0.37,
+    "g_s83": 0.42
+  },
+  "diurnal_r_obs83_vs_RH": 0.963,
+  "diurnal_r_obs73_vs_RH": 0.909,
+  "diurnal_r_obs83_vs_T": -0.958,
+  "diurnal_r_obs73_vs_T": -0.899,
+  "weekly_corr_stuck_vs_slope73": -0.847,
+  "weekly_r_links_range": [
+    0.52,
+    0.77,
+    0.89
+  ]
+}

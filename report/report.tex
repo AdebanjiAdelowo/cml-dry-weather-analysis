@@ -1,0 +1,165 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,booktabs,amsmath,siunitx,caption,enumitem}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\sisetup{detect-all}
+\title{Dry-weather correlation between two channels of an E-band microwave link}
+\author{Adebanji Adelowo}
+\date{October 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+I used the Prague microwave-link dataset (Zenodo 5013463) to study how the two transmission directions behave when it is not raining. One direction operates at 73.5\,GHz and the other at 83.5\,GHz. The dataset contains only one physical link, so this report compares its two channels, not two separate links. I used the supplied dry/wet classification to choose the dry periods and compared the measurements with the dataset's estimates of gaseous attenuation. The main results are:
+\begin{itemize}
+\item Dry-weather total loss of the two sub-links is strongly correlated: Pearson $r = 0.87$ (95\% CI 0.85 to 0.89, day-block bootstrap), Spearman $\rho = 0.91$, $n = 39{,}105$ five-minute samples.
+\item The correlation changes with the time scale: 0.93 for daily means, 0.70 for intra-day departures and 0.54 for 5-min increments. Within single weeks it is lower (median 0.77, range 0.52 to 0.89), consistent with the pooled value being increased by slower shared variation (including seasonal effects).
+\item The supplied estimates of gaseous attenuation track both measured series: fitted regressions yield $R^2=0.81$ at 83.5\,GHz and $R^2=0.61$ at 73.5\,GHz. These values come from fitted regressions; they do not tell us how much variance disappears if we simply subtract the modelled attenuation. After it is subtracted, the inter-sub-link correlation falls to 0.36.
+\item From around mid-May, the 73.5\,GHz channel responds less strongly to changes in modelled gaseous attenuation: its response to gaseous attenuation drops from about 1.1 to about 0.4 (ideal 1). At the same time its total loss frequently rounds to 51.2\,dB (at 0.1\,dB precision) in up to 67\% of dry samples per week. Before this, the observed 83.5/73.5 sensitivity ratio (1.40) agrees with theory (1.31).
+\end{itemize}
+
+\section{Data}
+\begin{itemize}
+\item \textbf{CML:} Ericsson MINILINK, length 4866\,m, both directions vertically polarised. Total loss (Tx $-$ Rx, dB) is provided at a regular 5-min step, from 2019-03-10 to 2019-10-01 (59{,}328 time steps, 85 missing in both sub-links).
+\item \textbf{Dry/wet classifier} (\texttt{wet\_weather\_classifier.csv}): derived from two tipping-bucket gauges near the link ends. Any 5-min step within 6\,h before or after a tip is flagged wet. This leaves 66\% of valid steps dry, in 71 dry periods (median 18.6\,h, longest 282\,h).
+\item \textbf{Reference variables:} air temperature and relative humidity averaged over the two sites, and theoretical specific gaseous attenuation from the Liebe MPM93 model (\texttt{k\_theoretical\_averaged.csv}). The latter is defined only in dry periods; 6 dry steps lack it.
+\end{itemize}
+
+\section{How I analysed the data}
+\begin{enumerate}
+\item \textbf{Dry-period selection.} The dry series consists of the 5-min steps flagged 0 by the classifier where both sub-links are valid. I also repeated the calculation with an extra 6\,h excluded on either side of wet periods (31{,}077 steps remain).
+\item \textbf{Anomalies.} Each sub-link's total loss is expressed as an anomaly relative to its dry-weather median (51.1\,dB at 73.5\,GHz, 48.8\,dB at 83.5\,GHz). The path gaseous attenuation $A_\text{gas} = k_\text{gas} L$ is converted to anomalies in the same way. Subtracting the median lets me compare changes over time without needing to know the constant contribution from antenna gains, path loss or equipment calibration.
+\item \textbf{Metrics.} The main metric is the Pearson correlation $r$ between the sub-link anomalies, reported with Spearman $\rho$ as a robust check. Measurements five minutes apart are not independent, so an ordinary confidence interval would give a misleading impression of precision. Instead, 95\% intervals come from a block bootstrap that resamples whole calendar days (2000 replicates). Neighbouring days may still be related, so I treat these intervals as approximate.
+\item \textbf{Different time scales.} The correlation is computed for:
+  \begin{itemize}
+  \item daily means of dry samples, for days with at least 6\,h of dry data (slow component);
+  \item departures of each dry sample from its day's dry mean (fast component);
+  \item 5-min increments between consecutive dry samples.
+  \end{itemize}
+  A lagged cross-correlation of the fast component ($\pm$3\,h) checks for timing offsets.
+\item \textbf{Comparison with gaseous attenuation.} For each sub-link I regress the observed anomaly on $A_\text{gas}$ (slope and $R^2$) and then correlate the residuals (observed minus $A_\text{gas}$) between sub-links and with temperature and humidity. I compare the relative sensitivity of the two sub-links in two ways: the observed major-axis slope (total least squares, since both variables are noisy) and the slope of $A_{\text{gas},83}$ on $A_{\text{gas},73}$.
+\item \textbf{Changes over time.} The correlation and the regression slopes are recomputed per month and per week (weeks with at least 1\,day of dry data).
+\end{enumerate}
+The analysis is in Python (pandas, SciPy, Matplotlib). It is deterministic, with a fixed bootstrap seed, and runs in about 20\,s on a laptop CPU.
+
+\section{Results}
+
+\subsection{How closely do the two channels agree?}
+Figure~\ref{fig:overview} shows the dry-weather series. Both sub-links follow a seasonal rise from spring to summer and day-to-day swings that coincide with the theoretical gaseous attenuation. Dry-weather variability is larger at 83.5\,GHz: the standard deviation is 0.94\,dB versus 0.48\,dB, and the 1 to 99 percentile range is 3.9\,dB versus 2.2\,dB.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{../results/figures/fig1_overview.png}
+\caption{(a) Dry-weather 5-min total-loss anomalies; wet periods according to the classifier are shaded and omitted. (b) Daily means of dry samples (solid) and the corresponding theoretical gaseous attenuation (dashed).}
+\label{fig:overview}
+\end{figure}
+
+\begin{table}[ht]\centering\small
+\caption{Correlation between the 73.5 and 83.5\,GHz sub-link anomalies. CI: 95\% day-block bootstrap interval for Pearson $r$.}
+\label{tab:corr}
+\begin{tabular}{lcccr}
+\toprule
+Subset / component & Pearson $r$ & 95\% CI & Spearman $\rho$ & $n$ \\
+\midrule
+All dry samples (5 min) & 0.87 & 0.85 to 0.89 & 0.91 & 39{,}105 \\
+Dry, strict mask (+6\,h buffer) & 0.88 & 0.85 to 0.90 & 0.92 & 31{,}077 \\
+Dry, 73.5\,GHz modal level excluded & 0.89 & 0.88 to 0.91 & 0.92 & 28{,}638 \\
+Dry, March to May only & 0.83 & 0.79 to 0.86 & 0.83 & 16{,}736 \\
+Daily dry means (slow) & 0.93 & 0.91 to 0.95 & 0.97 & 169 days \\
+Intra-day departures (fast) & 0.70 & 0.66 to 0.73 & 0.68 & 38{,}267 \\
+5-min increments & 0.54 & 0.46 to 0.61 & 0.34 & 39{,}034 \\
+Residual after removing $A_\text{gas}$ & 0.36 & 0.27 to 0.44 & 0.33 & 39{,}099 \\
+Residual, daily means & 0.32 & 0.18 to 0.46 & 0.33 & 169 days \\
+\midrule
+Wet periods (reference) & 0.98 & 0.98 to 0.99 & 0.94 & 20{,}138 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:corr} and Fig.~\ref{fig:scales} summarise the correlations:
+\begin{itemize}
+\item \textbf{Robustness to the dry mask.} The answer changes very little when I use the stricter dry-weather selection: the +6\,h buffer changes $r$ by only 0.003.
+\item \textbf{Time scales.} The two channels agree most closely over longer time scales. At the 5-min scale, the Spearman $\rho$ of increments (0.34) is well below their Pearson $r$ (0.54). This is consistent with quantisation and partially unshared short-term variation; their relative contributions cannot be identified from correlation alone.
+\item \textbf{Timing.} The short-term correlation is highest at zero lag. I found no evidence of a timing offset between the two channels.
+\item \textbf{Seasonal inflation.} Monthly correlations range from 0.74 to 0.83 and weekly ones from 0.52 to 0.89 (median 0.77), all below the pooled 0.87. This suggests that longer-term changes raise the overall correlation. The comparison alone cannot tell us exactly what causes those changes.
+\item \textbf{Dry versus wet.} During wet periods the correlation rises to 0.98, as both channels respond strongly to rain.
+\end{itemize}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{../results/figures/fig2_scatter.png}
+\caption{(a) Joint distribution of dry 5-min anomalies with the observed major axis and the slope expected from gaseous attenuation alone. The stripe at 0\,dB on the 73.5\,GHz axis reflects the rounded modal level discussed in Sect.~\ref{sec:sticky}. (b) Daily dry means.}
+\label{fig:scatter}
+\end{figure}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.92\linewidth]{../results/figures/fig3_correlation_scales.png}
+\caption{Inter-sub-link correlation by subset and time-scale component, with 95\% day-block bootstrap intervals.}
+\label{fig:scales}
+\end{figure}
+
+\subsection{What might explain the shared changes?}
+Regressing the observed anomalies on $A_\text{gas}$ gives:
+\begin{itemize}
+\item 83.5\,GHz: slope 1.16, $R^2 = 0.81$ (0.88 for daily means);
+\item 73.5\,GHz: slope 0.68, $R^2 = 0.61$ (0.73 for daily means).
+\end{itemize}
+The theoretical gaseous reference is strongly associated with both series, particularly at 83.5\,GHz. These $R^2$ values describe fitted regressions with free slopes, not variance eliminated by direct subtraction. Direct subtraction of the unscaled theoretical series reduces variance by 79.5\% at 83.5\,GHz and 47.4\% at 73.5\,GHz. The residual inter-sub-link correlation is 0.36 (daily: 0.32). The results suggest that gaseous attenuation accounts for an important part of the shared variation, although this comparison cannot prove that it is the only cause. Some correlation remains after subtraction.
+
+The 83.5\,GHz residual correlates positively with relative humidity ($r = 0.35$), and the mean diurnal cycle (Fig.~\ref{fig:diurnal}) points the same way:
+\begin{itemize}
+\item At 83.5\,GHz the observed loss has a diurnal amplitude of 0.92\,dB, about twice the 0.42\,dB expected from gaseous attenuation.
+\item The excess appears as elevated loss at night and early morning, followed by a sharp drop between 06 and 11\,UTC.
+\item Across the 24 hourly means, the diurnal cycle correlates with mean relative humidity at $r = 0.96$ and with temperature at $r = -0.96$.
+\end{itemize}
+One possible explanation is dew or condensation on the antenna covers: the rain gauges would not necessarily detect it. Equipment response to temperature is another possibility. Because temperature and humidity change together through the day, these measurements cannot distinguish the two explanations.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{../results/figures/fig4_diurnal.png}
+\caption{(a) Mean dry-weather anomaly by hour of day, observed (solid) and theoretical gaseous attenuation (dashed). (b) Mean air temperature in the same samples.}
+\label{fig:diurnal}
+\end{figure}
+
+\subsection{An unusual pattern in the 73.5\,GHz channel}\label{sec:sticky}
+For gaseous attenuation alone, the 83.5\,GHz anomaly should change 1.32 times as much as the 73.5\,GHz anomaly. The observed major-axis ratio is 2.13 (95\% CI 2.00 to 2.28). Figure~\ref{fig:weekly} shows when the difference becomes noticeable:
+\begin{itemize}
+\item \textbf{March to mid-May.} Both sub-links follow $A_\text{gas}$ with slopes of about 1.1. The observed ratio is 1.40, close to theory (1.31).
+\item \textbf{From mid-May.} The 83.5\,GHz sub-link stays close to slope 1, but the 73.5\,GHz slope falls to 0.2 to 0.6. At the same time its total loss increasingly rounds to 51.2\,dB at 0.1\,dB precision: 3\% of dry samples in April, 36 to 54\% per month from June to September and up to 67\% in individual weeks.
+\item \textbf{Link between the two.} Across weeks, the share at this level is strongly anti-correlated with the 73.5\,GHz sensitivity ($r = -0.85$).
+\end{itemize}
+Excluding the modal-level samples raises the inter-sub-link correlation only slightly (0.87 to 0.89) and the 73.5\,GHz slope only to 0.75. The reduced apparent sensitivity is not explained solely by observations at the rounded modal level.
+
+I cannot tell from total loss alone why this happens. Separate transmitted- and received-power measurements would help. Possible explanations include:
+\begin{itemize}
+\item the transmit-power control or the way Tx power is reported;
+\item a receiver-level reporting floor or quantisation in the network management system;
+\item a configuration change on the 73.5\,GHz radio.
+\end{itemize}
+I would therefore check the 73.5\,GHz measurements after mid-May before using them for a rain-retrieval model. The available data do not show whether the issue comes from the equipment, the reporting system or another cause, or how much it affects light-rain estimates.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{../results/figures/fig5_weekly_diagnostics.png}
+\caption{Weekly diagnostics in dry weather: (a) regression slope of observed anomaly on theoretical gaseous attenuation per sub-link, (b) inter-sub-link correlation, (c) share of 73.5\,GHz samples at the modal level of 51.2\,dB.}
+\label{fig:weekly}
+\end{figure}
+
+\section{What I conclude}
+\begin{enumerate}
+\item \textbf{The channels are strongly correlated, but not equally at every time scale.} The two sub-links are strongly correlated in dry weather ($r = 0.87$, $\rho = 0.91$), but the value depends on the time scale and on how much seasonal signal is pooled. A single pooled coefficient overstates the co-variation relevant to baseline estimation; within-week values (median 0.77) and the fast component (0.70) are more representative.
+\item \textbf{Gaseous attenuation appears to explain part of the common behaviour.} Regression against the supplied theoretical gas series yields $R^2=0.81$ and $0.61$ at 83.5 and 73.5\,GHz, respectively. After direct subtraction of the theoretical series, residual inter-sub-link correlation is $r\approx0.36$. Residuals may contain model error, environmental effects and hardware variation; the decomposition is not uniquely causal.
+\item \textbf{Dry weather does not mean constant signal loss.} At 83.5\,GHz the 1 to 99\% range is 3.9\,dB (about 0.8\,dB/km), with a 0.9\,dB diurnal cycle partly beyond gaseous theory. At E-band this is the order of attenuation produced by light rain, so dry-weather baselines must be time-varying. Water-vapour (or humidity-driven) corrections and wet-antenna-like effects during humid nights both matter.
+\item \textbf{Comparing the channels also helps spot possible data problems.} Comparing the sub-links with each other and with theory is a useful data-quality check. Here it suggests a change in the 73.5\,GHz sub-link around mid-May that a single-sub-link analysis might miss. The date is descriptive, not a formally estimated change point. Such checks could be automated across a CML network, using rolling sub-link (or neighbouring-link) correlations and sensitivity to modelled gaseous attenuation as quality flags.
+\end{enumerate}
+
+\paragraph{What this analysis cannot establish.}
+\begin{itemize}
+\item The dataset has one CML, so spatial correlation between independent links (different paths and hardware) cannot be assessed here.
+\item The classifier uses rain gauges only. Fog, dew and the snow events possible in March are not flagged, and the $\pm$6\,h padding classifies some genuinely dry steps as wet.
+\item The gaseous reference is a model driven by point measurements of temperature and humidity at the link ends. Its own errors are included in the residuals.
+\end{itemize}
+
+\paragraph{Data.} Fencl, M., Dohnal, M., \& Bare\v{s}, V. (2021). Data and code for the manuscript \emph{Retrieving Water Vapor From an E-band Microwave Link With an Empirical Model Not Requiring In-situ Calibration}. Zenodo. \url{https://doi.org/10.5281/zenodo.5013463} (CC BY 4.0).
+
+\end{document}
